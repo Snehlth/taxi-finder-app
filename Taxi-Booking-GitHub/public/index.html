@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxi Finder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Taxi Finder</h1>
+            <nav>
+                <a href="#" class="active">Home</a>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="search-section">
+            <div class="container">
+                <form id="searchForm">
+                    <div class="form-group location-group">
+                        <label for="pickup">Pickup Location</label>
+                        <div class="location-input-container">
+                            <input 
+                                type="text" 
+                                id="pickup" 
+                                name="pickup" 
+                                placeholder="Enter pickup location" 
+                                required 
+                                autocomplete="off"
+                                aria-autocomplete="list"
+                                aria-expanded="false"
+                                aria-haspopup="listbox"
+                                aria-controls="pickup-suggestions"
+                                role="combobox">
+                            <button type="button" class="clear-input" aria-label="Clear input" tabindex="-1">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <div class="suggestions-dropdown" id="pickup-suggestions" role="listbox" aria-label="Pickup location suggestions"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group location-group">
+                        <label for="dropoff">Dropoff Location</label>
+                        <div class="location-input-container">
+                            <input 
+                                type="text" 
+                                id="dropoff" 
+                                name="dropoff" 
+                                placeholder="Enter dropoff location" 
+                                required 
+                                autocomplete="off"
+                                aria-autocomplete="list"
+                                aria-expanded="false"
+                                aria-haspopup="listbox"
+                                aria-controls="dropoff-suggestions"
+                                role="combobox">
+                            <button type="button" class="clear-input" aria-label="Clear input" tabindex="-1">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <div class="suggestions-dropdown" id="dropoff-suggestions" role="listbox" aria-label="Dropoff location suggestions"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Trip Type</label>
+                        <div class="trip-type">
+                            <label class="trip-type-option">
+                                <input type="radio" name="trip-type" value="oneway" checked>
+                                <span>One Way</span>
+                            </label>
+                            <label class="trip-type-option">
+                                <input type="radio" name="trip-type" value="roundtrip">
+                                <span>Round Trip</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">Pickup Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="time">Pickup Time</label>
+                            <input type="time" id="time" required>
+                        </div>
+                    </div>
+                    
+                    <div id="return-fields" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="return-date">Return Date</label>
+                                <input type="date" id="return-date">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="return-time">Return Time</label>
+                                <input type="time" id="return-time">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="search-button">
+                        <i class="fas fa-search"></i> Find Taxi
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="taxis-section" id="taxis">
+            <div class="container">
+                <h2>Your Trip</h2>
+                <div id="route-info" class="route-info">
+                    <!-- Route information will be inserted here by JavaScript -->
+                    <p class="no-taxis">Enter your trip details to see available taxis and pricing.</p>
+                </div>
+                
+                <h2>Available Taxis</h2>
+                <div class="taxi-grid" id="taxiGrid">
+                    <!-- Taxi cards will be inserted here by JavaScript -->
+                    <p class="no-taxis">No taxis available. Please search for a trip to see available options.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Taxi Finder. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/script.js"></script>
+</body>
+</html>
