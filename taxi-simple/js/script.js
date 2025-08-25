@@ -12,14 +12,8 @@ const CONFIG = {
     ]
 };
 
-// Import API services
-import {
-    findLocation,
-    getOneWayTrip,
-    getRoundTrip,
-    getDirection,
-    findTaxis
-} from './api.js';
+// Reference to the global TaxiAPI object
+const TaxiAPI = window.TaxiAPI || {};
 
 // Global state
 let state = {
@@ -35,61 +29,132 @@ let state = {
 
 // Taxi type mapping for icons and images
 const TAXI_TYPES = {
-    'STANDARD': {
+    STANDARD: {
         name: 'Standard',
         icon: 'car',
-        image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60'
+        baseFare: 40,
+        perKm: 14,
+        perMin: 1.5,
+        minFare: 80,
+        image: 'https://img.icons8.com/color/480/000000/hatchback-car.png',
+        description: 'Compact and economical ride for city commutes',
+        capacity: 4,
+        amenities: ['AC', 'Free WiFi', 'Phone Charger']
     },
-    'EXECUTIVE': {
-        name: 'Executive',
+    PREMIUM: {
+        name: 'Premium Sedan',
         icon: 'car-side',
-        image: 'https://images.unsplash.com/photo-1503376785-2a5b2cafea9b?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60'
+        baseFare: 60,
+        perKm: 18,
+        perMin: 2,
+        minFare: 120,
+        image: 'https://img.icons8.com/color/480/000000/sedan.png',
+        description: 'Comfortable sedan with extra legroom',
+        capacity: 4,
+        amenities: ['AC', 'Free WiFi', 'Phone Charger', 'Water Bottle']
     },
-    'LUXURY': {
-        name: 'Luxury',
-        icon: 'car-alt',
-        image: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60'
-    },
-    'VAN': {
-        name: 'Van',
-        icon: 'shuttle-van',
-        image: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60'
+    SUV: {
+        name: 'SUV',
+        icon: 'truck',
+        baseFare: 80,
+        perKm: 22,
+        perMin: 2.5,
+        minFare: 150,
+        image: 'https://img.icons8.com/color/480/000000/suv.png',
+        description: 'Spacious SUV perfect for groups and extra luggage',
+        capacity: 6,
+        amenities: ['AC', 'Free WiFi', 'Phone Charger', 'Water Bottle', 'Magazines']
     }
 };
 
 // DOM Elements
 const searchForm = document.getElementById('searchForm');
-const taxiGrid = document.getElementById('taxiGrid');
+const taxiGrid = document.getElementById('taxi-grid');
 const pickupInput = document.getElementById('pickup');
 const dropoffInput = document.getElementById('dropoff');
 const dateInput = document.getElementById('date');
 const timeInput = document.getElementById('time');
+const returnDateInput = document.getElementById('return-date');
+const returnTimeInput = document.getElementById('return-time');
 
-// Set minimum date to today
-const today = new Date().toISOString().split('T')[0];
-dateInput.min = today;
-dateInput.value = today;
+// Set minimum date to today if date input exists
+if (dateInput) {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+}
 
-// Set default time to current time + 30 minutes
-const now = new Date();
-now.setMinutes(now.getMinutes() + 30);
-timeInput.value = now.toTimeString().slice(0, 5);
+// Set default time to current time + 30 minutes if time input exists
+if (timeInput) {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() + 30);
+    timeInput.value = now.toTimeString().slice(0, 5);
+}
 
 // Initialize the app
 function init() {
-    // Set default date and time
-    const now = new Date();
-    const dateStr = now.toISOString().split('T')[0];
-    const timeStr = now.toTimeString().slice(0, 5);
+    // Set return date to tomorrow by default if the element exists
+    if (returnDateInput && returnTimeInput) {
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        returnDateInput.min = today.toISOString().split('T')[0];
+        returnDateInput.value = tomorrow.toISOString().split('T')[0];
+        
+        if (timeInput) {
+            returnTimeInput.value = timeInput.value; // Use the same time as pickup time
+        }
+    }
     
-    dateInput.value = dateStr;
-    timeInput.value = timeStr;
+    // Setup mobile menu
+    const mobileMenuBtn = document.querySelector('.mobile-menu');
+    const mainNav = document.querySelector('.main-nav');
     
-    // Set return date to tomorrow by default
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    document.getElementById('return-date').value = tomorrow.toISOString().split('T')[0];
-    document.getElementById('return-time').value = timeStr;
+    if (mobileMenuBtn && mainNav) {
+        mobileMenuBtn.addEventListener('click', () => {
+            mainNav.classList.toggle('active');
+            mobileMenuBtn.classList.toggle('active');
+        });
+    }
+    
+    // Back to top button
+    const backToTopBtn = document.getElementById('back-to-top');
+    if (backToTopBtn) {
+        window.addEventListener('scroll', () => {
+            backToTopBtn.classList.toggle('show', window.pageYOffset > 300);
+        });
+
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+    
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            if (href === '#') return;
+            
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+                
+                // Close mobile menu if open
+                if (mainNav && mainNav.classList.contains('active')) {
+                    mainNav.classList.remove('active');
+                    mobileMenuBtn.classList.remove('active');
+                }
+            }
+        });
+    });
     
     // Setup event listeners
     setupEventListeners();
@@ -100,53 +165,91 @@ function init() {
 
 // Display available taxis
 function displayTaxis(taxis = []) {
+    if (!taxiGrid) {
+        console.error('Taxi grid element not found');
+        return;
+    }
+    
     taxiGrid.innerHTML = '';
     
-    if (!taxis.length) {
+    if (!taxis || !taxis.length) {
         taxiGrid.innerHTML = '<p class="no-taxis">No taxis available. Please adjust your search.</p>';
         return;
     }
     
     taxis.forEach(taxi => {
-        const taxiType = TAXI_TYPES[taxi.vehicle_type] || TAXI_TYPES.STANDARD;
-        const price = state.tripType === 'roundtrip' ? 
-            (taxi.pricing?.total_price || 'N/A') : 
-            (taxi.pricing?.price || 'N/A');
+        try {
+            // Get the taxi type information, default to STANDARD if not found
+            let taxiTypeKey = (taxi.vehicle_type || 'STANDARD').toUpperCase();
+            let taxiType = TAXI_TYPES[taxiTypeKey];
             
-        const taxiCard = document.createElement('div');
-        taxiCard.className = 'taxi-card';
-        
-        taxiCard.innerHTML = `
-            <div class="taxi-image" style="background-image: url('${taxiType.image}');
-                background-size: cover; background-position: center;"></div>
-            <div class="taxi-details">
-                <h3>${taxiType.name} ${taxi.vehicle_make || ''} ${taxi.vehicle_model || ''}</h3>
-                <div class="taxi-meta">
-                    <span><i class="fas fa-${taxiType.icon}"></i> ${taxiType.name}</span>
-                    <span><i class="fas fa-users"></i> ${taxi.capacity || '4'} people</span>
-                    <span><i class="far fa-clock"></i> ${taxi.eta || '5-15'} min</span>
-                </div>
-                <div class="taxi-features">
-                    ${taxi.amenities ? taxi.amenities.map(amenity => 
+            // If the taxi type is not found, use STANDARD as fallback
+            if (!taxiType) {
+                console.warn(`Taxi type '${taxiTypeKey}' not found, using STANDARD`);
+                taxiTypeKey = 'STANDARD';
+                taxiType = TAXI_TYPES[taxiTypeKey] || {};
+            }
+            
+            // Get the correct price based on trip type
+            const price = state.tripType === 'roundtrip' ? 
+                (taxi.pricing?.total_price ?? taxi.price) : 
+                (taxi.pricing?.price ?? taxi.price);
+            
+            // Format the price with 2 decimal places
+            const formattedPrice = typeof price === 'number' ? price.toFixed(2) : price;
+            
+            const taxiCard = document.createElement('div');
+            taxiCard.className = 'taxi-card';
+            
+            // Create amenities HTML if they exist
+            const amenities = Array.isArray(taxi.amenities) ? taxi.amenities : [];
+            const amenitiesHtml = amenities.length > 0 ? 
+                `<div class="taxi-features">
+                    ${amenities.map(amenity => 
                         `<span class="feature-tag">${amenity}</span>`
-                    ).join('') : ''}
+                    ).join('')}
+                </div>` : '';
+            
+            // Set the image URL - use the one from taxi data, then from type, then fallback
+            const taxiImage = taxi.image || taxiType.image || 'https://img.icons8.com/color/480/000000/car.png';
+            
+            taxiCard.innerHTML = `
+                <div class="taxi-image" style="background-image: url('${taxiImage}');">
                 </div>
-                <div class="taxi-price">
-                    ${price} ${taxi.pricing?.currency || 'INR'}
-                    ${state.tripType === 'roundtrip' ? '<small>round trip</small>' : ''}
+                <div class="taxi-card-content">
+                    <h3>${taxiType.name || 'Taxi'} ${taxi.vehicle_make || ''} ${taxi.vehicle_model || ''}</h3>
+                    <div class="taxi-meta">
+                        <span><i class="fas fa-${taxiType.icon || 'car'}"></i> ${taxiType.name || 'Standard'}</span>
+                        <span><i class="fas fa-users"></i> ${taxi.capacity || taxiType.capacity || '4'} people</span>
+                        <span><i class="far fa-clock"></i> ${taxi.eta || taxiType.eta || '5-15 min'}</span>
+                    </div>
+                    ${amenitiesHtml}
+                    <p>${taxi.description || taxiType.description || 'Comfortable and reliable ride'}</p>
+                    <div class="taxi-price">
+                        ₹${formattedPrice || 'N/A'} <span class="currency">${taxi.pricing?.currency || 'INR'}</span>
+                        ${state.tripType === 'roundtrip' ? '<small>round trip</small>' : ''}
+                    </div>
+                    <button class="btn btn-primary book-btn" data-taxi-id="${taxi.id || 'standard'}">
+                        <i class="fas fa-car"></i> Book Now
+                    </button>
                 </div>
-                <button class="book-btn" data-taxi-id="${taxi.id}">
-                    Book Now
-                </button>
-            </div>
-        `;
-        
-        taxiGrid.appendChild(taxiCard);
+            `;
+            
+            taxiGrid.appendChild(taxiCard);
+        } catch (error) {
+            console.error('Error rendering taxi card:', error, taxi);
+        }
     });
     
-    // Add event listeners to book buttons
-    document.querySelectorAll('.book-btn').forEach(button => {
-        button.addEventListener('click', handleBookNow);
+    // Use event delegation for book buttons
+    taxiGrid.addEventListener('click', (e) => {
+        const bookBtn = e.target.closest('.book-btn');
+        if (bookBtn) {
+            handleBookNow({
+                currentTarget: bookBtn,
+                preventDefault: () => {}
+            });
+        }
     });
 }
 
@@ -228,8 +331,8 @@ async function handleSearch(e) {
         if (!pickupData || !dropoffData) {
             // Fallback to search if no stored data
             const [pickupLocations, dropoffLocations] = await Promise.all([
-                findLocation(pickup),
-                findLocation(dropoff)
+                TaxiAPI.findLocation(pickup),
+                TaxiAPI.findLocation(dropoff)
             ]);
             
             if (!pickupLocations.length || !dropoffLocations.length) {
@@ -269,7 +372,7 @@ async function handleSearch(e) {
         let tripData;
         if (isRoundTrip) {
             console.log('Getting round trip options...');
-            tripData = await getRoundTrip(
+            tripData = await TaxiAPI.getRoundTrip(
                 pickupId,
                 dropoffId,
                 pickupTimeStr,
@@ -277,7 +380,7 @@ async function handleSearch(e) {
             );
         } else {
             console.log('Getting one-way trip options...');
-            tripData = await getOneWayTrip(
+            tripData = await TaxiAPI.getOneWayTrip(
                 pickupId,
                 dropoffId,
                 pickupTimeStr
@@ -325,7 +428,44 @@ async function handleSearch(e) {
             };
         }
         
-        // 5. Update state
+        // 5. Process taxi data
+        let availableTaxis = [];
+        if (tripData.data?.vehicle_types) {
+            availableTaxis = tripData.data.vehicle_types.map(vehicle => ({
+                ...vehicle,
+                // Ensure all required fields have defaults
+                id: vehicle.id || 'standard',
+                vehicle_type: (vehicle.vehicle_type || 'standard').toUpperCase(),
+                capacity: vehicle.capacity || 4,
+                eta: vehicle.eta || '5-15',
+                amenities: Array.isArray(vehicle.amenities) ? vehicle.amenities : [],
+                pricing: {
+                    price: vehicle.pricing?.price || 0,
+                    total_price: vehicle.pricing?.total_price || 0,
+                    currency: vehicle.pricing?.currency || 'INR'
+                },
+                // Add image if not present
+                image: vehicle.image || ''
+            }));
+        } else if (Array.isArray(tripData)) {
+            // Handle case where tripData is already an array of vehicles
+            availableTaxis = tripData.map(vehicle => ({
+                ...vehicle,
+                id: vehicle.id || 'standard',
+                vehicle_type: (vehicle.vehicle_type || 'standard').toUpperCase(),
+                capacity: vehicle.capacity || 4,
+                eta: vehicle.eta || '5-15',
+                amenities: Array.isArray(vehicle.amenities) ? vehicle.amenities : [],
+                pricing: {
+                    price: vehicle.pricing?.price || 0,
+                    total_price: vehicle.pricing?.total_price || 0,
+                    currency: vehicle.pricing?.currency || 'INR'
+                },
+                image: vehicle.image || ''
+            }));
+        }
+        
+        // 6. Update state
         state = {
             ...state,
             selectedPickup: pickupLocation,
@@ -333,13 +473,13 @@ async function handleSearch(e) {
             tripType: isRoundTrip ? 'roundtrip' : 'oneway',
             pickupTime: pickupTimeStr,
             returnTime: returnTimeStr,
-            availableTaxis: tripData.data?.vehicle_types || tripData || [],
+            availableTaxis: availableTaxis,
             routeInfo: routeInfo
         };
         
-        // 5. Update UI
+        // 7. Update UI
         updateRouteInfo();
-        displayTaxis(state.availableTaxis);
+        displayTaxis(availableTaxis);
         
     } catch (error) {
         console.error('Search error:', error);
@@ -369,114 +509,175 @@ async function geocodeAddress(address) {
 async function getRouteInfo(start, end, startName = '', endName = '') {
     // Default values if we can't get real route info
     const defaultValues = {
-        distance: 5000, // 5km default (in meters)
-        duration: 15,   // 15 minutes default
+        distance: 10, // 10km default
+        duration: 20, // 20 minutes default
+        start: startName || 'Current Location',
+        end: endName || 'Destination',
+        isEstimated: true,
         coordinates: []
     };
 
+    // Helper function to calculate distance using Haversine formula
+    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+        const R = 6371; // Earth's radius in km
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = 
+            Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * 
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c; // Distance in km
+    };
+
+    setLoading(true);
+    
     try {
-        // If we don't have valid coordinates but have names, try to estimate
-        if ((!start || !end || !start.lat || !start.lng || !end.lat || !end.lng) && startName && endName) {
-            console.log('Estimating distance based on location names');
-            // Simple estimation based on string similarity and common patterns
-            const distance = estimateDistanceFromNames(startName, endName);
-            const duration = Math.max(5, Math.round(distance / 0.5)); // Assume average 30km/h in city traffic
-            
-            return {
-                distance: distance * 1000, // convert km to meters
-                duration: duration,
-                coordinates: []
-            };
-        }
-        
         // If we don't have valid coordinates or names, return defaults
         if (!start || !end || !start.lat || !start.lng || !end.lat || !end.lng) {
             console.warn('Missing or invalid coordinates, using default values');
             return defaultValues;
         }
-
+        
         // If start and end are the same, return a short trip
         if (start.lat === end.lat && start.lng === end.lng) {
             return {
-                distance: 1000, // 1km
-                duration: 5,    // 5 minutes
+                distance: 1, // 1km
+                duration: 5, // 5 minutes
+                start: startName || `${start.lat},${start.lng}`,
+                end: endName || `${end.lat},${end.lng}`,
+                isEstimated: true,
                 coordinates: []
             };
         }
 
-        console.log('Fetching route info from OpenRouteService...');
-        const response = await fetch(
-            `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${CONFIG.ORS_API_KEY}&start=${start.lng},${start.lat}&end=${end.lng},${end.lat}`
-        );
+        // Try to get route from OpenRouteService API
+        const proxyUrl = 'https://cors-anywhere.herokuapp.com/';
+        const apiUrl = `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${CONFIG.ORS_API_KEY}&start=${start.lng},${start.lat}&end=${end.lng},${end.lat}`;
         
-        if (!response.ok) {
-            console.warn(`OpenRouteService API request failed with status ${response.status}`);
-            // Fall back to estimation if we have names
-            if (startName && endName) {
-                const distance = estimateDistanceFromNames(startName, endName);
-                const duration = Math.max(5, Math.round(distance / 0.5));
+        console.log('Fetching route info from OpenRouteService...');
+        
+        try {
+            const response = await fetch(proxyUrl + apiUrl, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                // Add a timeout to prevent hanging
+                signal: AbortSignal.timeout(5000)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.features || !data.features[0]) {
+                throw new Error('No route found in API response');
+            }
+            
+            const route = data.features[0];
+            const distance = route.properties.segments[0].distance / 1000; // Convert to km
+            const duration = route.properties.segments[0].duration / 60; // Convert to minutes
+            
+            return {
+                distance,
+                duration,
+                start: startName || `${start.lat},${start.lng}`,
+                end: endName || `${end.lat},${end.lng}`,
+                isEstimated: false,
+                coordinates: route.geometry?.coordinates || []
+            };
+        } catch (apiError) {
+            console.warn('Error fetching route from OpenRouteService, using fallback calculation:', apiError);
+            // Continue to fallback methods
+        }
+        
+        // Fallback 1: Try to estimate based on location names if we have them
+        if (startName && endName) {
+            const estimatedDistance = estimateDistanceFromNames(startName, endName);
+            if (estimatedDistance) {
                 return {
-                    distance: distance * 1000,
-                    duration: duration,
+                    distance: estimatedDistance,
+                    duration: Math.max(10, Math.min(estimatedDistance * 2, 120)), // 2 min per km, max 2 hours
+                    start: startName,
+                    end: endName,
+                    isEstimated: true,
                     coordinates: []
                 };
             }
-            return defaultValues;
         }
         
-        const data = await response.json();
-        
-        if (data.features && data.features.length > 0) {
-            const route = data.features[0];
+        // Fallback 2: Estimate distance based on coordinates (Haversine formula)
+        if (start && start.lat && start.lng && end && end.lat && end.lng) {
+            const distance = calculateDistance(start.lat, start.lng, end.lat, end.lng);
+            const duration = Math.max(5, Math.min(distance * 2, 120)); // 2 min per km, max 2 hours
+            
             return {
-                distance: route.properties.segments[0].distance, // in meters
-                duration: Math.ceil(route.properties.segments[0].duration / 60), // convert to minutes and round up
-                coordinates: route.geometry.coordinates || []
+                distance,
+                duration,
+                start: startName || `${start.lat},${start.lng}`,
+                end: endName || `${end.lat},${end.lng}`,
+                isEstimated: true,
+                coordinates: []
             };
         }
         
-        console.warn('No route found between locations');
-        return {
-            distance: 10000, // 10km default
-            duration: 15 // 15 minutes default
-        };
+        // If we get here, all fallbacks failed
+        console.warn('All route calculation methods failed, using default values');
+        return defaultValues;
+        
     } catch (error) {
-        console.error('Error getting route info:', error);
-        // Return default values if API call fails
-        return {
-            distance: 10000, // 10km default
-            duration: 15 // 15 minutes default
-        };
+        console.error('Unexpected error in getRouteInfo:', error);
+        return defaultValues;
+    } finally {
+        setLoading(false);
     }
 }
 
 // Calculate taxi options based on route information
 function calculateTaxiOptions(routeInfo) {
     // Ensure we have valid route info, use defaults if not
-    const distanceKm = routeInfo?.distance ? routeInfo.distance / 1000 : 10; // default to 10km
+    const distanceKm = routeInfo?.distance || 10; // Already in km from getRouteInfo
     const durationMin = Math.ceil(routeInfo?.duration || 15); // default to 15 minutes
     
     console.log('Calculating taxi options with:', { distanceKm, durationMin });
     
-    return CONFIG.TAXI_TYPES.map(taxiType => ({
+    // Map over the values of TAXI_TYPES object
+    return Object.values(TAXI_TYPES).map(taxiType => ({
         ...taxiType,
         price: calculateFare(taxiType, distanceKm, durationMin),
         eta: calculateETA(), // Random ETA between 5-15 minutes
         distance: distanceKm,
-        duration: durationMin
+        duration: durationMin,
+        pricing: {
+            price: calculateFare(taxiType, distanceKm, durationMin),
+            total_price: calculateFare(taxiType, distanceKm * 2, durationMin * 2), // For round trips
+            currency: 'INR',
+            distance: distanceKm,
+            duration: durationMin
+        },
+        vehicle_type: Object.entries(TAXI_TYPES).find(([key, value]) => value === taxiType)?.[0] || 'STANDARD',
+        vehicle_make: '',
+        vehicle_model: '',
+        id: taxiType.id || 'standard',
+        capacity: taxiType.capacity || 4
     }));
 }
 
 // Calculate fare based on distance and duration
 function calculateFare(taxiType, distanceKm, durationMin) {
-    const distanceCost = distanceKm * taxiType.pricePerKm;
-    const timeCost = durationMin * taxiType.pricePerMin;
-    return Math.round((taxiType.basePrice + distanceCost + timeCost) * 100) / 100;
+    const distanceCost = distanceKm * taxiType.perKm;
+    const timeCost = durationMin * taxiType.perMin;
+    const total = taxiType.baseFare + distanceCost + timeCost;
+    // Ensure the fare is at least the minimum fare
+    return Math.max(taxiType.minFare, Math.round(total));
 }
 
-// Calculate random ETA between 5-15 minutes
+// Calculate random ETA between 5-15 minutes and return as a string with 'min' suffix
 function calculateETA() {
-    return Math.floor(Math.random() * 10) + 5;
+    const minutes = Math.floor(Math.random() * 11) + 5; // 5-15 minutes
+    return `${minutes} min`;
 }
 
 // Helper function to convert degrees to radians
@@ -545,27 +746,88 @@ function handleBookNow(e) {
     const selectedTaxi = state.availableTaxis.find(taxi => taxi.id === taxiId);
     
     if (selectedTaxi) {
-        const taxiType = CONFIG.TAXI_TYPES[selectedTaxi.vehicle_type] || CONFIG.TAXI_TYPES.STANDARD;
+        // Get the taxi type information
+        const taxiTypeKey = (selectedTaxi.vehicle_type || 'STANDARD').toUpperCase();
+        const taxiType = TAXI_TYPES[taxiTypeKey] || {};
+        
+        // Get the correct price based on trip type
         const price = state.tripType === 'roundtrip' ? 
-            (selectedTaxi.pricing?.total_price || 'N/A') : 
-            (selectedTaxi.pricing?.price || 'N/A');
+            (selectedTaxi.pricing?.total_price ?? selectedTaxi.price) : 
+            (selectedTaxi.pricing?.price ?? selectedTaxi.price);
+            
+        // Format the price with 2 decimal places
+        const formattedPrice = typeof price === 'number' ? price.toFixed(2) : price;
         
-        const message = `Booking Confirmed!\n\n` +
-            `Taxi: ${taxiType.name} ${selectedTaxi.vehicle_make || ''} ${selectedTaxi.vehicle_model || ''}\n` +
-            `Pickup: ${state.selectedPickup?.name || 'N/A'}\n` +
-            `Dropoff: ${state.selectedDropoff?.name || 'N/A'}\n` +
-            `Price: ${price} ${selectedTaxi.pricing?.currency || 'INR'}\n\n` +
-            `Your driver will arrive in approximately ${selectedTaxi.eta || '5-15'} minutes.`;
-        
+        const message = `🚕 Booking Confirmed!\n\n` +
+            `Taxi: ${taxiType.name || 'Standard'} ${selectedTaxi.vehicle_make || ''} ${selectedTaxi.vehicle_model || ''}\n` +
+            `Type: ${taxiType.name || 'Standard'}\n` +
+            `Capacity: ${selectedTaxi.capacity || taxiType.capacity || '4'} people\n` +
+            `Pickup: ${state.selectedPickup?.name || state.selectedPickup || 'N/A'}\n` +
+            `Dropoff: ${state.selectedDropoff?.name || state.selectedDropoff || 'N/A'}\n` +
+            `Trip Type: ${state.tripType === 'roundtrip' ? 'Round Trip' : 'One Way'}\n` +
+            `Price: ₹${formattedPrice} ${selectedTaxi.pricing?.currency || 'INR'}\n` +
+            `ETA: ${selectedTaxi.eta || '5-15 min'}\n\n` +
+            `Your driver will be with you shortly. Thank you for choosing our service!`;
+            
+        // Show booking confirmation
         alert(message);
-        // In a real app, you would handle the booking process here
+        
+        // You could also update the UI to show the booking confirmation
+        const bookingConfirmation = document.createElement('div');
+        bookingConfirmation.className = 'booking-confirmation';
+        bookingConfirmation.innerHTML = `
+            <div class="booking-content">
+                <h3>🚕 Booking Confirmed!</h3>
+                <p>Your ${taxiType.name || 'Standard'} taxi is on its way.</p>
+                <p>ETA: ${selectedTaxi.eta || '5-15 min'}</p>
+                <button class="btn btn-close" id="closeBookingConfirmation">Close</button>
+            </div>
+        `;
+        
+        // Add to the page
+        document.body.appendChild(bookingConfirmation);
+        
+        // Add event listener to close button
+        const closeBtn = bookingConfirmation.querySelector('#closeBookingConfirmation');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                bookingConfirmation.remove();
+            });
+        }
+        
+        // Close after 10 seconds
+        setTimeout(() => {
+            if (document.body.contains(bookingConfirmation)) {
+                bookingConfirmation.remove();
+            }
+        }, 10000);
+        
+        // You could also send this booking to a server here
+        // For example: saveBooking(selectedTaxi, state);
+    } else {
+        console.error('Selected taxi not found');
+        alert('Sorry, there was an error processing your booking. Please try again.');
     }
 }
 
 // Setup event listeners
 function setupEventListeners() {
-    searchForm.addEventListener('submit', handleSearch);
-    setupTripTypeToggle();
+    // Form submission
+    if (searchForm) {
+        searchForm.addEventListener('submit', handleSearch);
+    }
+    
+    // Trip type toggle
+    const tripTypeRadios = document.querySelectorAll('input[name="trip-type"]');
+    const returnFields = document.getElementById('return-fields');
+    
+    if (tripTypeRadios.length && returnFields) {
+        tripTypeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                returnFields.style.display = e.target.value === 'roundtrip' ? 'block' : 'none';
+            });
+        });
+    }
     
     // Initialize autocomplete for location inputs
     initAutocomplete('pickup');
@@ -671,7 +933,7 @@ function initAutocomplete(elementId) {
         // Debounce API calls
         timeoutId = setTimeout(async () => {
             try {
-                locations = await findLocation(query);
+                locations = await TaxiAPI.findLocation(query);
                 if (locations.length === 0) {
                     showNoResults(suggestionsContainer);
                 } else {
@@ -803,5 +1065,30 @@ function showError(container, message) {
 
 console.log('Script loaded');
 
+// Initialize static text
+function initTypewriter() {
+    const textElement = document.getElementById('typewriter-text');
+    const cursorElement = document.querySelector('.typewriter-cursor');
+    
+    if (textElement) {
+        textElement.textContent = 'Book Your Ride in 30 Seconds';
+    }
+    
+    // Remove cursor if it exists
+    if (cursorElement && cursorElement.parentNode) {
+        cursorElement.parentNode.removeChild(cursorElement);
+    }
+}
+
 // Initialize the app when the DOM is loaded
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', () => {
+    // Check if TaxiAPI is available
+    if (!window.TaxiAPI) {
+        console.error('TaxiAPI not found. Make sure api.js is loaded before script.js');
+        return;
+    }
+    
+    console.log('Initializing app with TaxiAPI:', window.TaxiAPI);
+    init();
+    initTypewriter();
+});

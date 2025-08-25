@@ -3,7 +3,7 @@ const API_CONFIG = {
     RAPIDAPI_HOST: 'booking-com-api5.p.rapidapi.com',
     RAPIDAPI_KEY: '4be1001911msh44c4b8b1ee46058p1cddd6jsn0c8b055845cb',
     DEFAULT_CURRENCY: 'INR',
-    USE_MOCK_DATA: true, // Set to false to use real API
+    USE_MOCK_DATA: true, // Using mock data
     DEFAULT_LANGUAGE: 'en'
 };
 
@@ -128,6 +128,35 @@ async function findLocation(query, limit = 5) {
         
         console.log('Mock locations found:', formattedLocations);
         return formattedLocations;
+    }
+
+    // Real API call with RapidAPI
+    try {
+        const url = `https://${API_CONFIG.RAPIDAPI_HOST}/taxi/find-location?query=${encodeURIComponent(query)}&limit=${limit}&languagecode=${API_CONFIG.DEFAULT_LANGUAGE}`;
+        const headers = getHeaders();
+        
+        console.log('API Request:', {
+            url,
+            headers,
+            method: 'GET'
+        });
+        
+        const response = await fetch(url, { 
+            headers: headers,
+            signal: AbortSignal.timeout(10000) // 10 second timeout
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        return data.locations || [];
+        
+    } catch (error) {
+        console.error('Error fetching locations:', error);
+        console.warn('Falling back to mock data');
+        return [];
     }
     
     // Real API call with your key
@@ -437,14 +466,16 @@ async function getRoundTrip(pickupId, dropoffId, pickupTime, returnTime) {
     }
 }
 
-// Export all functions
-export {
+// Make functions available globally
+window.TaxiAPI = {
+    API_CONFIG,
     findLocation,
     getOneWayTrip,
-    getRoundTrip,
     getDirection,
     findTaxis,
-    createMockTrip
+    getRoundTrip,
+    createMockTrip,
+    toRad
 };
 
 /**

@@ -3,26 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Taxi Finder</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>QuickRide - Book Your Taxi Now</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <header>
+    <header class="main-header">
         <div class="container">
-            <h1>Taxi Finder</h1>
-            <nav>
-                <a href="#" class="active">Home</a>
-                <a href="#">About</a>
-                <a href="#">Contact</a>
+            <a href="#home" class="logo">
+                <i class="fas fa-taxi"></i>
+                <h1>QuickRide</h1>
+            </a>
+            <nav class="main-nav">
+                <a href="#home" class="active">Home</a>
+                <a href="#services">Services</a>
+                <a href="#reviews">Reviews</a>
+                <a href="#contact">Contact</a>
             </nav>
+            <div class="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
         </div>
     </header>
+    
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2 id="typewriter-text"></h2>
+                <p>Fast, reliable, and comfortable rides at your fingertips</p>
+            </div>
+        </div>
+    </section>
 
     <main>
         <section class="search-section">
             <div class="container">
-                <form id="searchForm">
+                <div class="section-header">
+                    <h2>Book Your Ride</h2>
+                    <p>Get instant quotes and book your ride in minutes</p>
+                </div>
+                <form id="searchForm" class="booking-form">
                     <div class="form-group location-group">
                         <label for="pickup">Pickup Location</label>
                         <div class="location-input-container">
@@ -83,14 +104,60 @@
                     
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="date">Pickup Date</label>
+                            <label for="date"><i class="far fa-calendar-alt"></i> Pickup Date</label>
                             <input type="date" id="date" required>
                         </div>
                         
                         <div class="form-group">
-                            <label for="time">Pickup Time</label>
+                            <label for="time"><i class="far fa-clock"></i> Pickup Time</label>
                             <input type="time" id="time" required>
                         </div>
+                        
+                        <div class="form-group">
+                            <label for="passengers"><i class="fas fa-users"></i> Passengers</label>
+                            <select id="passengers" required>
+                                <option value="1">1 Passenger</option>
+                                <option value="2">2 Passengers</option>
+                                <option value="3">3 Passengers</option>
+                                <option value="4">4 Passengers</option>
+                                <option value="5">5+ Passengers</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Vehicle Type</label>
+                        <div class="vehicle-options">
+                            <label class="vehicle-option">
+                                <input type="radio" name="vehicle-type" value="standard" checked>
+                                <div class="vehicle-card">
+                                    <i class="fas fa-car"></i>
+                                    <span>Standard</span>
+                                    <small>Up to 4 people</small>
+                                </div>
+                            </label>
+                            <label class="vehicle-option">
+                                <input type="radio" name="vehicle-type" value="xl">
+                                <div class="vehicle-card">
+                                    <i class="fas fa-van-shuttle"></i>
+                                    <span>XL</span>
+                                    <small>Up to 6 people</small>
+                                </div>
+                            </label>
+                            <label class="vehicle-option">
+                                <input type="radio" name="vehicle-type" value="premium">
+                                <div class="vehicle-card">
+                                    <i class="fas fa-car-side"></i>
+                                    <span>Premium</span>
+                                    <small>Luxury vehicles</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="special-requests"><i class="far fa-comment-alt"></i> Special Requests</label>
+                        <textarea id="special-requests" placeholder="Any special requirements? (e.g., child seat, extra luggage)"></textarea>
                     </div>
                     
                     <div id="return-fields" style="display: none;">
@@ -107,36 +174,233 @@
                         </div>
                     </div>
                     
-                    <button type="submit" class="btn" id="search-button">
-                        <i class="fas fa-search"></i> Find Taxi
-                    </button>
+                    <div class="form-footer">
+                        <div class="form-group remember-me">
+                            <input type="checkbox" id="save-info" checked>
+                            <label for="save-info">Save my information for next time</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search Rides
+                        </button>
+                    </div>
                 </form>
+                
+                <!-- Taxi Grid Container -->
+                <div id="taxi-grid" class="taxi-grid">
+                    <!-- Taxi options will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="services">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Our Services</h2>
+                    <p>We offer a wide range of transportation solutions</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-clock"></i>
+                        <h3>24/7 Service</h3>
+                        <p>Available round the clock for your convenience</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Safe Rides</h3>
+                        <p>All drivers are thoroughly vetted and certified</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-tag"></i>
+                        <h3>Best Prices</h3>
+                        <p>Competitive rates with no hidden charges</p>
+                    </div>
+                </div>
             </div>
         </section>
 
         <section class="taxis-section" id="taxis">
             <div class="container">
-                <h2>Your Trip</h2>
+                <div class="section-header">
+                    <h2>Available Rides</h2>
+                    <p>Choose the best option for your journey</p>
+                </div>
                 <div id="route-info" class="route-info">
                     <!-- Route information will be inserted here by JavaScript -->
-                    <p class="no-taxis">Enter your trip details to see available taxis and pricing.</p>
                 </div>
-                
-                <h2>Available Taxis</h2>
-                <div class="taxi-grid" id="taxiGrid">
-                    <!-- Taxi cards will be inserted here by JavaScript -->
-                    <p class="no-taxis">No taxis available. Please search for a trip to see available options.</p>
+                <div id="taxis-list" class="taxis-grid">
+                    <!-- Taxi options will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <section class="reviews" id="reviews">
+            <div class="container">
+                <div class="section-header">
+                    <h2>What Our Customers Say</h2>
+                    <p>Don't just take our word for it</p>
+                </div>
+                <div class="reviews-grid">
+                    <!-- Review 1 -->
+                    <div class="review-card">
+                        <div class="review-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="review-text">"बहुत ही बढ़िया सेवा! मेरी फ्लाइट लेट थी, लेकिन ड्राइवर ने मुझे समय पर एयरपोर्ट पहुंचा दिया। अगली बार फिर से इसी कंपनी की कार बुक करूंगा।"</p>
+                        <div class="review-author">
+                            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="राजेश कुमार">
+                            <div>
+                                <h4>राजेश कुमार</h4>
+                                <small>दिल्ली से</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review 2 -->
+                    <div class="review-card">
+                        <div class="review-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                        <p class="review-text">"Excellent service! The driver was very polite and the car was super clean. I use QuickRide every time I visit Mumbai for business. Highly recommended!"</p>
+                        <div class="review-author">
+                            <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Priya Sharma">
+                            <div>
+                                <h4>Priya Sharma</h4>
+                                <small>Frequent Traveler</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review 3 -->
+                    <div class="review-card">
+                        <div class="review-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <p class="review-text">"வாங்கும் விலைக்கு மிகவும் நல்ல சேவை. டிரைவர் மிகவும் நல்லவர். கார் மிகவும் கிளீன் ஆக இருந்தது. அடுத்த முறையும் இந்த சர்வீஸ் தான் பயன்படுத்துவேன்."</p>
+                        <div class="review-author">
+                            <img src="https://randomuser.me/api/portraits/men/65.jpg" alt="முரளி">
+                            <div>
+                                <h4>முரளி</h4>
+                                <small>சென்னை</small>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <footer>
+    <section class="contact-section" id="contact">
         <div class="container">
-            <p>&copy; 2023 Taxi Finder. All rights reserved.</p>
+            <div class="contact-wrapper">
+                <div class="contact-info-side">
+                    <div class="contact-header">
+                        <h2>Get in Touch</h2>
+                        <p>Our team is here to help with any questions about our services.</p>
+                        <div class="contact-highlight">
+                            <i class="fas fa-headset"></i>
+                            <div>
+                                <h4>24/7 Support</h4>
+                                <p>We're always here to help</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form-side">
+                    <form class="modern-form">
+                        <h3>Send a Message</h3>
+                        <p>We're here to help and answer any questions.</p>
+                        
+                        <div class="form-group">
+                            <input type="text" id="fullname" name="fullname" required>
+                            <label for="fullname">Full Name</label>
+                            <span class="focus-line"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <input type="email" id="email" name="email" required>
+                                <label for="email">Email Address</label>
+                                <span class="focus-line"></span>
+                            </div>
+                            <div class="form-group half">
+                                <input type="tel" id="phone" name="phone" required>
+                                <label for="phone">Phone Number</label>
+                                <span class="focus-line"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <select id="subject" name="subject" required>
+                                <option value="" disabled selected></option>
+                                <option value="general">General Inquiry</option>
+                                <option value="booking">Booking Assistance</option>
+                                <option value="support">Technical Support</option>
+                                <option value="feedback">Feedback</option>
+                            </select>
+                            <label for="subject">Subject</label>
+                            <span class="focus-line"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <textarea id="message" name="message" rows="4" required></textarea>
+                            <label for="message">Your Message</label>
+                            <span class="focus-line"></span>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <span>Send Message</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-taxi"></i>
+                    <span>QuickRide</span>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; 2023 QuickRide. All rights reserved.</p>
+                    <div class="footer-links">
+                        <a href="#" class="footer-link">Privacy Policy</a>
+                        <span class="divider">|</span>
+                        <a href="#" class="footer-link">Terms</a>
+                    </div>
+                </div>
+            </div>
         </div>
     </footer>
+    
+    <button id="back-to-top" title="Go to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
 
-    <script type="module" src="js/script.js"></script>
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/your-code.js" crossorigin="anonymous"></script>
+    
+    <!-- Contact Form Script -->
+    <script src="js/typing-effect.js"></script>
+    <script src="js/contact-form.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/navigation.js"></script>
 </body>
 </html>
